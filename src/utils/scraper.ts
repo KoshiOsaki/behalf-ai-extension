@@ -1,6 +1,7 @@
 // Google Meetの字幕をスクレイピングするためのユーティリティ関数
 
 import { CaptionData } from "../types";
+import { normalizeCaptionText } from "./captionText";
 
 // 字幕系キーワード（aria-label の locale 差を吸収する）。
 // findCaptionContainer と同じ語彙を使い、判定ロジックを揃える。
@@ -182,12 +183,14 @@ const parseCaptionEntry = (entry: Element): CaptionData => {
 
   // 文字起こし = 発言者ブロック以外の直下の子のテキストを連結。
   // 「2番目の子」決め打ちをやめ、テキスト要素が複数/位置違いでも拾う。
-  const text = directChildren
-    .filter((child) => child !== speakerBlock)
-    .map((child) => child.textContent?.trim() ?? "")
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+  const text = normalizeCaptionText(
+    directChildren
+      .filter((child) => child !== speakerBlock)
+      .map((child) => child.textContent?.trim() ?? "")
+      .filter(Boolean)
+      .join(" ")
+      .trim()
+  );
 
   return {
     id: getRowId(entry),
