@@ -8,11 +8,12 @@ import {
   LocalTranscriptWriteRequest,
   REOPEN_OPTIONS_STORAGE_KEY,
   TRANSCRIPT_HOST_NAME,
+  transcriptHostInstallCommand,
 } from "@/src/utils/localTranscript";
 
 const describeHostError = (message: string) =>
   /not found|forbidden/i.test(message)
-    ? "字幕保存用のホストが見つかりません。scripts/install-transcript-host.sh を実行してください。"
+    ? `字幕保存用のホストが見つかりません。ターミナルで次の1行を実行してください（Node.js が必要です）: ${transcriptHostInstallCommand(chrome.runtime.id)}`
     : message;
 
 const sendToTranscriptHost = async (message: object): Promise<HostResponse> => {

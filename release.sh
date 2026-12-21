@@ -9,6 +9,14 @@ WXT_ZIPFILE=".output/$PACKAGE_NAME-$VERSION-chrome.zip"
 
 echo "ビルドとリリースを開始します: バージョン $VERSION_TAG"
 
+# 設定画面の1行コマンドは「このタグのスクリプト」を curl し、スクリプトは RELEASE_TAG のホスト本体を取得する。
+# 両者がずれると古いホストが入るので、version を上げたらスクリプトの RELEASE_TAG も上げる
+SCRIPT_TAG=$(grep -o '^RELEASE_TAG="[^"]*"' scripts/install-transcript-host.sh | cut -d'"' -f2)
+if [ "$SCRIPT_TAG" != "$VERSION_TAG" ]; then
+  echo "エラー: scripts/install-transcript-host.sh の RELEASE_TAG（$SCRIPT_TAG）が $VERSION_TAG と一致しません" >&2
+  exit 1
+fi
+
 # Node 20 を使う（Homebrew の Node 25 では wxt submit が起動しない）
 export PATH="$HOME/.nodenv/shims:$PATH"
 

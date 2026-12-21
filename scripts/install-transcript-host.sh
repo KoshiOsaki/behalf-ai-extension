@@ -1,7 +1,8 @@
 #!/bin/bash
 # Gijiro の「字幕をこの PC に保存」用 Native Messaging ホストを登録する。
 #
-#   ./scripts/install-transcript-host.sh <拡張機能ID> [<拡張機能ID> ...]
+#   curl -fsSL https://raw.githubusercontent.com/KoshiOsaki/behalf-ai-extension/<タグ>/scripts/install-transcript-host.sh | bash -s <拡張機能ID>
+#   ./scripts/install-transcript-host.sh <拡張機能ID> [<拡張機能ID> ...]   # repo を clone 済みのとき
 #   ./scripts/install-transcript-host.sh --uninstall
 #
 # 拡張機能ID は Gijiro の設定画面、または chrome://extensions で確認できる。
@@ -10,7 +11,31 @@
 set -euo pipefail
 
 HOST_NAME="com.gijiro.transcript"
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# repo の外（curl | bash）で実行されたとき、ホスト本体をこのタグから取得する。
+# release.sh がリリース時に wxt.config.ts の version と一致するか確かめる
+RELEASE_TAG="v0.1.9"
+HOST_URL="https://raw.githubusercontent.com/KoshiOsaki/behalf-ai-extension/${GIJIRO_HOST_REF:-$RELEASE_TAG}/native-host/gijiro-transcript-host.mjs"
+
+usage() {
+  cat <<'EOF'
+使い方:
+  curl -fsSL https://raw.githubusercontent.com/KoshiOsaki/behalf-ai-extension/<タグ>/scripts/install-transcript-host.sh | bash -s <拡張機能ID>
+  ./scripts/install-transcript-host.sh <拡張機能ID> [<拡張機能ID> ...]
+  ./scripts/install-transcript-host.sh --uninstall
+
+拡張機能ID は Gijiro の設定画面に表示されます（コマンドごとコピーできます）。
+保存先を変えたいときは GIJIRO_TRANSCRIPT_DIR=/path/to/dir を付けて実行してください（既定は ~/.gijiro/meetings）。
+EOF
+}
+
+# curl | bash のときは BASH_SOURCE が空になり、repo 内のホスト本体は使えない
+LOCAL_HOST=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  if [ -f "$REPO_ROOT/native-host/gijiro-transcript-host.mjs" ]; then
+    LOCAL_HOST="$REPO_ROOT/native-host/gijiro-transcript-host.mjs"
+  fi
+fi
 
 # Chromium 系ブラウザはそれぞれ自分のユーザーデータ配下の NativeMessagingHosts を読む。
 # インストール済みのブラウザ（ユーザーデータのディレクトリがあるもの）すべてに manifest を置く
@@ -60,7 +85,7 @@ if [ "${1:-}" = "--uninstall" ]; then
 fi
 
 if [ $# -eq 0 ]; then
-  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  usage
   exit 1
 fi
 
@@ -81,7 +106,8 @@ if [ -z "$NODE_BIN" ]; then
   NODE_BIN="$(command -v node || true)"
 fi
 if [ -z "$NODE_BIN" ]; then
-  echo "node が見つかりません。NODE_BIN=/path/to/node で指定してください" >&2
+  echo "Node.js が見つかりません。https://nodejs.org/ja/download からインストールしてから、もう一度実行してください" >&2
+  echo "（インストール済みなら NODE_BIN=/path/to/node で場所を指定できます）" >&2
   exit 1
 fi
 
@@ -91,7 +117,19 @@ if [ ${#MANIFEST_PATHS[@]} -eq 0 ]; then
 fi
 
 mkdir -p "$INSTALL_DIR"
-cp "$REPO_ROOT/native-host/gijiro-transcript-host.mjs" "$INSTALL_DIR/host.mjs"
+if [ -n "$LOCAL_HOST" ]; then
+  cp "$LOCAL_HOST" "$INSTALL_DIR/host.mjs"
+  HOST_SOURCE="$LOCAL_HOST"
+else
+  # 途中で失敗しても既存の host.mjs を壊さないよう、一時ファイルに落としてから置き換える
+  if ! curl -fsSL "$HOST_URL" -o "$INSTALL_DIR/host.mjs.tmp"; then
+    rm -f "$INSTALL_DIR/host.mjs.tmp"
+    echo "ホスト本体を取得できませんでした: $HOST_URL" >&2
+    exit 1
+  fi
+  mv "$INSTALL_DIR/host.mjs.tmp" "$INSTALL_DIR/host.mjs"
+  HOST_SOURCE="$HOST_URL"
+fi
 
 DIR_EXPORT=""
 if [ -n "${GIJIRO_TRANSCRIPT_DIR:-}" ]; then
@@ -128,6 +166,7 @@ for path in "${MANIFEST_PATHS[@]}"; do
   echo "  manifest: $path"
 done
 echo "  host:     $INSTALL_DIR/run.sh"
+echo "  取得元:   $HOST_SOURCE"
 echo "  node:     $NODE_BIN"
 echo "  保存先:   ${GIJIRO_TRANSCRIPT_DIR:-$HOME/.gijiro/meetings}"
 echo "Gijiro の設定画面で「接続テスト」を押して確認してください。"

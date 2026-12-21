@@ -157,17 +157,26 @@ https://www.notion.so/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</pre
           ファイルはこの PC の中にだけ保存され、外部には送信されません。
         </p>
         <p>
-          使う前に、リポジトリでホストを登録してください（初回だけ）:
+          使う前に、ターミナル（Mac は「ターミナル.app」）で次の1行を実行してホストを登録してください（初回だけ。repo の clone は不要です）。
+          <strong>Node.js が必要です</strong>（未インストールなら
+          <a href="https://nodejs.org/ja/download" target="_blank" rel="noopener">nodejs.org</a>
+          から入れてください）。
         </p>
-        <pre
-          id="installCommand"
-          style="
-            background-color: #f1f5f9;
-            padding: 8px;
-            border-radius: 4px;
-            overflow-x: auto;
-          "
-        ></pre>
+        <div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px">
+          <pre
+            id="installCommand"
+            style="
+              flex: 1;
+              margin: 0;
+              background-color: #f1f5f9;
+              padding: 8px;
+              border-radius: 4px;
+              white-space: pre-wrap;
+              word-break: break-all;
+            "
+          ></pre>
+          <button id="copyInstallCommand" type="button" style="flex-shrink: 0">コピー</button>
+        </div>
         <label style="display: flex; align-items: center; gap: 8px">
           <input id="localTranscriptEnabled" type="checkbox" style="width: auto; margin: 0" />
           字幕をこの PC に保存する
