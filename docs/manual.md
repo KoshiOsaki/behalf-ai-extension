@@ -24,7 +24,13 @@
 
 会議中の字幕を数秒ごとに `~/.gijiro/meetings/` の Markdown ファイルに書き出せます。ターミナルの Claude Code などから会議の内容を読ませたいときに使います。ファイルはこの PC の中にだけ保存されます。
 
-1. リポジトリを clone し、`./scripts/install-transcript-host.sh <拡張機能ID>` を実行します（拡張機能ID は設定画面に表示されます。Node.js が必要です。Chrome / Arc / Brave / Edge / Chromium のうちインストール済みのものすべてに登録されます）
+1. 設定画面の「字幕をこの PC に保存」欄に表示される1行コマンドを「コピー」し、ターミナルに貼り付けて実行します（repo の clone は不要です。Node.js が必要です。Chrome / Arc / Brave / Edge / Chromium のうちインストール済みのものすべてに登録されます）。コマンドは次の形で、拡張機能ID と版は設定画面が埋めます:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/KoshiOsaki/behalf-ai-extension/v<版>/scripts/install-transcript-host.sh | bash -s <拡張機能ID>
+   ```
+
+   repo を clone 済みなら `./scripts/install-transcript-host.sh <拡張機能ID>` でも同じです。削除は `--uninstall` を付けて実行します
 2. 設定画面で「字幕をこの PC に保存する」にチェックを入れて「保存」を押し、権限の確認を許可します
 3. 「接続テスト」を押し、保存先が表示されれば準備完了です
 

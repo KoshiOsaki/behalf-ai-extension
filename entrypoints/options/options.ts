@@ -1,4 +1,8 @@
-import { LOCAL_TRANSCRIPT_STORAGE_KEY, REOPEN_OPTIONS_STORAGE_KEY } from '@/src/utils/localTranscript';
+import {
+  LOCAL_TRANSCRIPT_STORAGE_KEY,
+  REOPEN_OPTIONS_STORAGE_KEY,
+  transcriptHostInstallCommand,
+} from '@/src/utils/localTranscript';
 
 const requestNativeMessaging = () =>
   chrome.permissions.request({ permissions: ['nativeMessaging'] });
@@ -23,7 +27,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const saveButton = document.getElementById('save') as HTMLButtonElement;
   const statusElement = document.getElementById('status') as HTMLSpanElement;
 
-  installCommandElement.textContent = `./scripts/install-transcript-host.sh ${chrome.runtime.id}`;
+  const copyInstallCommandButton = document.getElementById('copyInstallCommand') as HTMLButtonElement;
+  const installCommand = transcriptHostInstallCommand(chrome.runtime.id);
+  installCommandElement.textContent = installCommand;
+  copyInstallCommandButton.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(installCommand);
+    copyInstallCommandButton.textContent = 'コピーしました';
+    setTimeout(() => {
+      copyInstallCommandButton.textContent = 'コピー';
+    }, 2000);
+  });
 
   // 保存されている設定を読み込む
   const result = await chrome.storage.local.get(['notion', LOCAL_TRANSCRIPT_STORAGE_KEY]);

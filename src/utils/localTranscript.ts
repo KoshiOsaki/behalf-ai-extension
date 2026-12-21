@@ -3,6 +3,16 @@ import { CaptionData } from "../types";
 /** scripts/install-transcript-host.sh が登録する Native Messaging ホスト名 */
 export const TRANSCRIPT_HOST_NAME = "com.gijiro.transcript";
 
+/**
+ * ホストを登録する1行コマンド。repo を clone しなくても、拡張機能と同じ版のタグから
+ * インストールスクリプトを取得して実行できる（スクリプトが同じタグのホスト本体も取得する）
+ */
+export const transcriptHostInstallCommand = (
+  extensionId: string,
+  version: string = chrome.runtime.getManifest().version,
+) =>
+  `curl -fsSL https://raw.githubusercontent.com/KoshiOsaki/behalf-ai-extension/v${version}/scripts/install-transcript-host.sh | bash -s ${extensionId}`;
+
 /** chrome.storage.local のキー。ON のときだけ字幕をこの PC に書き出す */
 export const LOCAL_TRANSCRIPT_STORAGE_KEY = "localTranscript";
 
